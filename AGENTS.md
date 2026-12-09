@@ -221,40 +221,22 @@ the config hashes and package list, and ships the
 - **TLS security posture**: `nsslapd-security=on`, `nsslapd-minssf=128`,
   `nsslapd-require-secure-binds=on` (from `data/common.yaml`) by default; the
   `'disabled'` TLS mode drops `minssf` to `0`.
-- **`simp/pki`, `simp/selinux`, `simp/vox_selinux`, `puppet/selinux` are
-  optional dependencies**, not hard deps — the TLS/SELinux paths degrade or are
+- **`simp/pki`, `simp/vox_selinux` and `puppet/selinux` are optional
+  dependencies**, not hard deps — the TLS/SELinux paths degrade or are
   gated accordingly.
 - **`ca_import.sh.epp` contains no EPP tags**, and **`bootstrap.ldif.epp` is not
   wired into any manifest** — both are easy to misread.
 
 ## Dependencies
 
-Module dependencies (from `metadata.json`):
+`metadata.json` is the source of truth: `dependencies` for the hard
+dependencies (`simplib` provides `simplib::dlookup`, `simplib::passgen` and
+`simplib::safe_filename`), and `simp.optional_dependencies` for the optional
+ones. `selinux_port` comes from `simp/vox_selinux` or `puppet/selinux`.
 
-- `puppet/systemd` `>= 4.0.2 < 10.0.0`
-- `simp/simplib` `>= 4.9.0 < 5.0.0` (provides `simplib::dlookup`,
-  `simplib::passgen`, `simplib::safe_filename`)
-- `puppetlabs/stdlib` `>= 8.0.0 < 10.0.0`
-
-Optional dependencies (from `metadata.json` `simp.optional_dependencies`):
-
-- `simp/pki` `>= 6.2.0 < 7.0.0`
-- `simp/selinux` `>= 2.6.1 < 4.0.0`
-- `simp/vox_selinux` `>= 3.1.0 < 4.0.0`
-- `puppet/selinux` `>= 1.6.1 < 6.0.0`
-
-Fixture-only dependencies (from `.fixtures.yml`, present for test compilation,
-not runtime deps): `augeas_core`, `auditd`, `augeasproviders_core`,
-`augeasproviders_grub`, `concat`, `augeasproviders_ssh`, `ssh` (plus the runtime
-and optional deps above, also checked out as fixtures; `vox_selinux` is pinned to
-the `simp-master` branch).
-
-Runtime requirement (from `metadata.json` `requirements`): `puppet
->= 7.0.0 < 9.0.0`. (SIMP is migrating Puppet → OpenVox; when
-`metadata.json` switches this to `openvox`, update this line to match.)
-
-Supported OS matrix (from `metadata.json`): CentOS 9/10; OracleLinux 8/9/10;
-RedHat 8/9/10; Rocky 8/9/10; AlmaLinux 8/9/10.
+`.fixtures.yml` also checks out fixture-only modules for test compilation
+(not runtime dependencies), and pins `vox_selinux` to the `simp-master`
+branch.
 
 ## Repository layout
 
